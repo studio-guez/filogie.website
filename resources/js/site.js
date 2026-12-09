@@ -104,4 +104,57 @@ Alpine.data('parallaxStack', (reverse = false) => ({
 	},
 }));
 
+// Visitor's cookie choice, stored in localStorage so that refusing sets no
+// cookie at all. A choice is kept for 13 months, then the banner asks again.
+const CONSENT_KEY = 'filogie_cookie_consent';
+const CONSENT_MONTHS = 13;
+
+function readConsent() {
+	try {
+		const consent = JSON.parse(localStorage.getItem(CONSENT_KEY));
+		if (consent && ['accepted', 'refused'].includes(consent.value) && consent.expires > Date.now()) {
+			return consent.value;
+		}
+	} catch (e) {
+		// Malformed value or storage unavailable: behave as if no choice was made.
+	}
+	return null;
+}
+
+function writeConsent(value) {
+	const expires = new Date();
+	expires.setMonth(expires.getMonth() + CONSENT_MONTHS);
+	try {
+		localStorage.setItem(CONSENT_KEY, JSON.stringify({ value, expires: expires.getTime() }));
+	} catch (e) {
+		// Storage unavailable: the choice only lasts for this page view.
+	}
+}
+
+Alpine.data('cookieConsent', () => ({
+	open: false,
+
+	init() {
+		this.open = readConsent() === null;
+	},
+
+	show() {
+		this.open = true;
+	},
+
+	accept() {
+		writeConsent('accepted');
+		// `_paq` only exists in production (see partials/_matomo.antlers.html).
+		window._paq?.push(['setCookieConsentGiven']);
+		this.open = false;
+	},
+
+	refuse() {
+		writeConsent('refused');
+		// Deletes any Matomo cookie set by a previous acceptance.
+		window._paq?.push(['forgetCookieConsentGiven']);
+		this.open = false;
+	},
+}));
+
 Alpine.start();
