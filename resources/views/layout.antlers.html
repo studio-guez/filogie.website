@@ -80,6 +80,7 @@
         <link rel="mask-icon" href="{{ global_site:favicon_light_svg }}" color="#ffffff" media="(prefers-color-scheme: light)">
 
         {{ vite src="resources/js/site.js|resources/css/site.css" }}
+        {{ partial:matomo }}
         {{ yield:styles }}
 
         {{ yield:header_scripts }}
@@ -140,5 +141,6 @@
             </main>
             {{ partial:footer }}
         </div>
+        {{ partial:cookie_banner }}
     </body>
 </html>

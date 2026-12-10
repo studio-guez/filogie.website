@@ -30,6 +30,7 @@ admin:
     - 'edit address_contact globals'
     - 'edit global_site globals'
     - 'edit footer globals'
+    - 'edit cookies globals'
     - 'view actions_types terms'
     - 'edit actions_types terms'
     - 'view news_types terms'

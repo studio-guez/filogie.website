@@ -269,4 +269,20 @@ return [
 
     'layout' => env('STATAMIC_LAYOUT', 'layout'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | View Config Allowlist
+    |--------------------------------------------------------------------------
+    |
+    | Config keys readable from Antlers via `{{ config:... }}`. `@default`
+    | keeps Statamic's own list; `services.matomo` is used by the Matomo
+    | snippet and the cookie banner.
+    |
+    */
+
+    'view_config_allowlist' => [
+        '@default',
+        'services.matomo',
+    ],
+
 ];
