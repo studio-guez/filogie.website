@@ -6,6 +6,7 @@
                 {{ nav:footer }}
                 <li><a href="{{ url }}" class="underline">{{ title }}</a></li>
                 {{ /nav:footer }}
+                <li x-data><button type="button" class="underline cursor-pointer" @click="$dispatch('open-cookie-consent')">{{ cookies:manage_label }}</button></li>
             </ul>
         </nav>
         <div>

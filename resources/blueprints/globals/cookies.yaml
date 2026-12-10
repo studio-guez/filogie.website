@@ -1,0 +1,60 @@
+title: Cookies
+tabs:
+  main:
+    display: Principal
+    sections:
+      -
+        fields:
+          -
+            handle: label
+            field:
+              type: text
+              display: Étiquette
+              instructions: 'Petit titre affiché en haut du bandeau (ex. « Cookies »).'
+              validate:
+                - required
+          -
+            handle: text
+            field:
+              type: textarea
+              display: Texte
+              instructions: 'Le lien vers la politique de confidentialité est ajouté automatiquement à la fin.'
+              validate:
+                - required
+          -
+            handle: privacy_link_label
+            field:
+              type: text
+              display: 'Libellé du lien'
+              validate:
+                - required
+          -
+            handle: privacy_link
+            field:
+              type: link
+              display: Lien
+              instructions: 'Page de politique de confidentialité.'
+              validate:
+                - required
+          -
+            handle: refuse_label
+            field:
+              type: text
+              display: 'Bouton refuser'
+              validate:
+                - required
+          -
+            handle: accept_label
+            field:
+              type: text
+              display: 'Bouton accepter'
+              validate:
+                - required
+          -
+            handle: manage_label
+            field:
+              type: text
+              display: 'Lien du footer'
+              instructions: 'Lien du footer qui rouvre le bandeau (ex. « Gérer les cookies »).'
+              validate:
+                - required
