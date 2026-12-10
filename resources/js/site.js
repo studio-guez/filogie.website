@@ -104,38 +104,32 @@ Alpine.data('parallaxStack', (reverse = false) => ({
 	},
 }));
 
-// Visitor's cookie choice, stored in localStorage so that refusing sets no
-// cookie at all. A choice is kept for 13 months, then the banner asks again.
-const CONSENT_KEY = 'filogie_cookie_consent';
-const CONSENT_MONTHS = 13;
+// Visitor's cookie choice, stored in a first-party cookie (`granted` or
+// `denied`) that the browser drops after 6 months, so the banner asks again.
+// The cookie name comes from config('services.matomo.consent_cookie') via the
+// banner's data-consent-cookie attribute. The Matomo snippet in
+// partials/_matomo.antlers.html reads the same cookie before tracking.
+const CONSENT_MAX_AGE = 15552000; // 180 days (6 months), in seconds
 
-function readConsent() {
-	try {
-		const consent = JSON.parse(localStorage.getItem(CONSENT_KEY));
-		if (consent && ['accepted', 'refused'].includes(consent.value) && consent.expires > Date.now()) {
-			return consent.value;
-		}
-	} catch (e) {
-		// Malformed value or storage unavailable: behave as if no choice was made.
-	}
-	return null;
+function readConsent(name) {
+	const prefix = `${name}=`;
+	const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(prefix));
+	const value = entry?.slice(prefix.length);
+	return value === 'granted' || value === 'denied' ? value : null;
 }
 
-function writeConsent(value) {
-	const expires = new Date();
-	expires.setMonth(expires.getMonth() + CONSENT_MONTHS);
-	try {
-		localStorage.setItem(CONSENT_KEY, JSON.stringify({ value, expires: expires.getTime() }));
-	} catch (e) {
-		// Storage unavailable: the choice only lasts for this page view.
-	}
+function writeConsent(name, value) {
+	const secure = location.protocol === 'https:' ? '; Secure' : '';
+	document.cookie = `${name}=${value}; path=/; max-age=${CONSENT_MAX_AGE}; SameSite=Lax${secure}`;
 }
 
 Alpine.data('cookieConsent', () => ({
 	open: false,
+	cookieName: '',
 
 	init() {
-		this.open = readConsent() === null;
+		this.cookieName = this.$el.dataset.consentCookie;
+		this.open = readConsent(this.cookieName) === null;
 	},
 
 	show() {
@@ -143,14 +137,14 @@ Alpine.data('cookieConsent', () => ({
 	},
 
 	accept() {
-		writeConsent('accepted');
+		writeConsent(this.cookieName, 'granted');
 		// `_paq` only exists in production (see partials/_matomo.antlers.html).
 		window._paq?.push(['setCookieConsentGiven']);
 		this.open = false;
 	},
 
 	refuse() {
-		writeConsent('refused');
+		writeConsent(this.cookieName, 'denied');
 		// Deletes any Matomo cookie set by a previous acceptance.
 		window._paq?.push(['forgetCookieConsentGiven']);
 		this.open = false;

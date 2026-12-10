@@ -3,6 +3,7 @@
     x-show="open"
     x-cloak
     @open-cookie-consent.window="show()"
+    data-consent-cookie="{{ config:services:matomo:consent_cookie }}"
     role="region"
     aria-label="{{ cookies:label }}"
     class="fixed inset-x-0 bottom-0 z-50 bg-black text-white"
